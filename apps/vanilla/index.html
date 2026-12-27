@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vanilla GPT Chat</title>
+    <style>
+      :root { color-scheme: dark; font: 16px system-ui; background: #101010; color: #eee; }
+      body { max-width: 760px; min-height: 100vh; display: flex; flex-direction: column; margin: auto; padding: 20px; }
+      #messages { flex: 1; padding: 16px 0; }
+      .message { margin: 14px 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .user { color: #a9c2ff; }
+      form { display: flex; gap: 8px; padding: 12px; border: 1px solid #444; border-radius: 12px; }
+      textarea { flex: 1; resize: vertical; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
+      select, button { padding: 8px 12px; border-radius: 8px; }
+      .toolbar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+      #error { color: #ff8f8f; }
+    </style>
+  </head>
+  <body>
+    <h1>Vanilla Node GPT Chat</h1>
+    <div class="toolbar">
+      <label>Model
+        <select id="model" aria-label="Choose GPT model">
+          <option value="gpt-4o-mini">GPT-4o mini</option>
+          <option value="gpt-4.1-mini">GPT-4.1 mini</option>
+          <option value="gpt-4.1">GPT-4.1</option>
+        </select>
+      </label>
+    </div>
+    <main id="messages" aria-live="polite"></main>
+    <form id="form">
+      <textarea id="input" rows="2" placeholder="Message GPT..." aria-label="Message GPT" required></textarea>
+      <button id="send" type="submit">Send</button>
+    </form>
+    <p id="error" role="alert"></p>
+    <script>
+      const form = document.querySelector("#form");
+      const input = document.querySelector("#input");
+      const messagesElement = document.querySelector("#messages");
+      const modelElement = document.querySelector("#model");
+      const send = document.querySelector("#send");
+      const errorElement = document.querySelector("#error");
+      const history = [];
+
+      function addMessage(role, content) {
+        const element = document.createElement("p");
+        element.className = `message ${role}`;
+        element.textContent = `${role === "user" ? "You" : "GPT"}: ${content}`;
+        messagesElement.append(element);
+        return element;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const content = input.value.trim();
+        if (!content) return;
+        input.value = "";
+        errorElement.textContent = "";
+        history.push({ role: "user", content });
+        addMessage("user", content);
+        const reply = addMessage("assistant", "");
+        send.disabled = true;
+        try {
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: history, model: modelElement.value }),
+          });
+          if (!response.ok) {
+            const body = await response.json();
+            throw new Error(body.error || "Request failed");
+          }
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let answer = "";
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            answer += decoder.decode(value, { stream: true });
+            reply.textContent = `GPT: ${answer}`;
+          }
+          history.push({ role: "assistant", content: answer });
+        } catch (error) {
+          reply.textContent = "";
+          errorElement.textContent = error instanceof Error ? error.message : "Request failed";
+          history.pop();
+        } finally {
+          send.disabled = false;
+          input.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

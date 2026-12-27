@@ -8,15 +8,18 @@ type IncomingMessage = {
   content: string;
 };
 
+const allowedModels = new Set(["gpt-4o-mini", "gpt-4.1-mini", "gpt-4.1"]);
+
 export async function POST(request: NextRequest) {
-  let body: { messages?: IncomingMessage[] };
+  let body: { messages?: IncomingMessage[]; model?: string } | null;
   try {
     body = await request.json();
   } catch {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const messages = body.messages;
+  const messages = body?.messages;
+  const model = body?.model ?? process.env.OPENAI_MODEL ?? "gpt-4o-mini";
   if (!Array.isArray(messages) || messages.length === 0) {
     return Response.json(
       { error: "Messages must be a non-empty array" },
@@ -26,9 +29,11 @@ export async function POST(request: NextRequest) {
 
   const validMessages = messages.every(
     (message) =>
+      message &&
       (message.role === "user" || message.role === "assistant") &&
       typeof message.content === "string" &&
-      message.content.trim().length > 0,
+      message.content.trim().length > 0 &&
+      message.content.length <= 20_000,
   );
   if (!validMessages) {
     return Response.json({ error: "Invalid messages" }, { status: 400 });
@@ -38,6 +43,9 @@ export async function POST(request: NextRequest) {
       { error: "A maximum of 50 messages is allowed" },
       { status: 400 },
     );
+  }
+  if (!allowedModels.has(model)) {
+    return Response.json({ error: "Unsupported model" }, { status: 400 });
   }
 
   const apiKey = process.env.OPENAI_API_KEY;
@@ -51,7 +59,7 @@ export async function POST(request: NextRequest) {
   try {
     const openai = new OpenAI({ apiKey });
     const stream = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+      model,
       messages: [
         {
           role: "system",

@@ -12,6 +12,10 @@
 *.env
 .env.local
 .next/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
