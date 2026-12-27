@@ -1,4 +1,27 @@
-# GPT Chat integrations
+# Civil War WW3
+
+Civil War WW3 is a fictional, turn-based political and economic strategy game, implemented as a VB.NET Windows Forms prototype. It models public services, economic development, research, diplomacy, regional events, and multiple campaign conclusions. All nations, factions, and events are fictional; the prototype focuses on peaceful policy choices and diplomacy.
+
+## VB.NET Windows game
+
+Open `CivilWarWW3.sln` in Visual Studio with the .NET desktop development workload, or run the game on Windows with the .NET 11 Windows Desktop Runtime:
+
+```powershell
+dotnet run --project CivilWarWW3/CivilWarWW3.vbproj
+```
+
+The prototype includes four selectable nations, a national dashboard, a schematic regional map, economy and research investments, diplomatic relations and cooperation treaties, national policy choices, turn-based income and events, campaign endings, and local save/load.
+
+Build the complete solution and run its dependency-free simulation checks with:
+
+```powershell
+dotnet build CivilWarWW3.sln
+dotnet run --project tests/SimulationChecks/SimulationChecks.vbproj
+```
+
+Campaign saves are stored under the current user's local application data directory in `CivilWarWW3/campaign.json`.
+
+## GPT Chat integrations
 
 This repository contains four ways to connect an app to the OpenAI API:
 
