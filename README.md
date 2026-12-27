@@ -2,6 +2,10 @@
 
 Civil War WW3 is a fictional, turn-based political and economic strategy game, implemented as a VB.NET Windows Forms prototype. It models public services, economic development, research, diplomacy, regional events, and multiple campaign conclusions. All nations, factions, and events are fictional; the prototype focuses on peaceful policy choices and diplomacy.
 
+### Browser game window
+
+The same game concept is playable in the browser at `http://localhost:3000/game` when the Next.js app is running with `npm run dev`. The main GPT chat sidebar also links to the game. Browser campaigns are automatically saved in local storage.
+
 ## VB.NET Windows game
 
 Open `CivilWarWW3.sln` in Visual Studio with the .NET desktop development workload, or run the game on Windows with the .NET 11 Windows Desktop Runtime:

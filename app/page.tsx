@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Markdown } from "./components/markdown";
 
 type ChatMessage = {
@@ -212,7 +213,7 @@ export default function Home() {
           ))}
           {chats.length === 0 && <p className="no-history">Your chats will appear here.</p>}
         </nav>
-        <div className="sidebar-footer">Saved in this browser</div>
+        <div className="sidebar-footer">Saved in this browser<Link className="game-shortcut" href="/game">Open strategy game →</Link></div>
       </aside>
 
       <section className="chat-area" aria-label="GPT chat">
@@ -237,6 +238,7 @@ export default function Home() {
               {MODELS.map((model) => <option value={model.id} key={model.id}>{model.name}</option>)}
             </select>
           </label>
+          <Link className="game-top-link" href="/game">Strategy game ↗</Link>
         </header>
 
         <div className="messages" aria-live="polite">
