@@ -202,6 +202,8 @@ AutoTest.Net/
 
 # Installshield output folder
 [Ee]xpress/
+!apps/express/
+!apps/express/**
 
 # DocProject is a documentation generator add-in
 DocProject/buildhelp/
